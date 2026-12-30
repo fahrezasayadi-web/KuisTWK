@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif TWK Evaluasi III</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar for sidebar/lists */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes pulse-urgent {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .timer-urgent {
+            animation: pulse-urgent 1s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col">
+
+    <!-- ==================== HEADER (Tampil saat Kuis/Hasil) ==================== -->
+    <header id="app-header" class="hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">TWK Evaluasi III</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Tes Wawasan Kebangsaan</p>
+                </div>
+            </div>
+
+            <!-- Timer & Progress -->
+            <div class="flex items-center space-x-3 sm:space-x-5">
+                <div id="header-progress-badge" class="hidden md:flex items-center text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full">
+                    Dijawab: <span id="answered-count-header" class="ml-1 font-bold text-indigo-600">0</span>/30
+                </div>
+                <div id="timer-container" class="flex items-center space-x-2 bg-indigo-50 border border-indigo-100 text-indigo-700 px-3.5 py-1.5 rounded-full font-mono font-bold text-sm sm:text-base shadow-sm transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="timer-display">30:00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <main id="start-screen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-indigo-900 via-indigo-700 to-blue-600 p-8 sm:p-10 text-white relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-blue-400/20 blur-2xl"></div>
+                <div class="relative z-10">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm border border-white/20 mb-4">
+                        Simulasi SKD CPNS & Kedinasan
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                        Kuis Interaktif TWK Evaluasi III
+                    </h1>
+                    <p class="text-indigo-100 text-sm sm:text-base max-w-xl leading-relaxed">
+                        Uji pemahaman Anda mengenai Pancasila, UUD 1945, Bhinneka Tunggal Ika, NKRI, Sejarah Perjuangan, serta Bahasa Indonesia melalui 30 soal pilihan ganda interaktif.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rules & Stats -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Aturan & Informasi Kuis</h2>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-indigo-600">30</div>
+                        <div class="text-xs font-medium text-slate-500 mt-1">Total Soal</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-emerald-600">+5</div>
+                        <div class="text-xs font-medium text-emerald-700 mt-1">Nilai Benar</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-rose-600">0</div>
+                        <div class="text-xs font-medium text-rose-700 mt-1">Salah / Kosong</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-blue-600">30<span class="text-sm font-bold">m</span></div>
+                        <div class="text-xs font-medium text-blue-700 mt-1">Batas Waktu</div>
+                    </div>
+                </div>
+
+                <ul class="space-y-2.5 text-sm text-slate-600 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-100">
+                    <li class="flex items-start space-x-2.5">
+                        <svg class="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Skor maksimal yang dapat diraih adalah <strong>150 poin</strong>.</span>
+                    </li>
+                    <li class="flex items-start space-x-2.5">
+                        <svg class="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Timer hitung mundur <strong>30:00 menit</strong> dimulai otomatis saat Anda menekan tombol <em>Mulai Kuis</em>.</span>
+                    </li>
+                    <li class="flex items-start space-x-2.5">
+                        <svg class="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Jika waktu habis, kuis akan otomatis diselesaikan dan menampilkan hasil akhir.</span>
+                    </li>
+                    <li class="flex items-start space-x-2.5">
+                        <svg class="h-5 w-5 text-indigo-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                        <span>Gunakan panel navigasi nomor soal (1–30) untuk berpindah antar soal dengan cepat.</span>
+                    </li>
+                </ul>
+
+                <button onclick="startQuiz()" class="w-full py-4 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base sm:text-lg rounded-2xl shadow-lg shadow-indigo-600/25 transition-all flex items-center justify-center space-x-2 cursor-pointer">
+                    <span>Mulai Kuis</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 2. QUIZ SCREEN ==================== -->
+    <main id="quiz-screen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Kolom Kiri: Kartu Soal Utama -->
+            <div class="lg:col-span-8 flex flex-col space-y-5">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                    <!-- Question Header -->
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="bg-indigo-600 text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-xl">
+                                Soal <span id="current-question-num">1</span>
+                            </span>
+                            <span class="text-xs sm:text-sm font-medium text-slate-400">dari 30</span>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                            Poin: 5
+                        </span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div id="question-text" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed mb-6">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Options Container -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Navigation Footer Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <button id="btn-prev" onclick="prevQuestion()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <button id="btn-clear" onclick="clearCurrentAnswer()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 font-medium text-sm transition-colors">
+                            Hapus Jawaban
+                        </button>
+                        <button id="btn-next" onclick="nextQuestion()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center space-x-2">
+                            <span>Selanjutnya</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Sidebar Navigasi Nomor Soal -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-24 bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base">Navigasi Soal</h3>
+                    <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+                        <span id="answered-count-sidebar">0</span>/30 Terjawab
+                    </span>
+                </div>
+
+                <!-- Grid 1-30 -->
+                <div id="question-nav-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2 mb-5">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Legend -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 border-t border-slate-100 pt-4 mb-5">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                        <span>Belum</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span>
+                        <span>Dijawab</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="w-3.5 h-3.5 rounded bg-white border-2 border-indigo-600 inline-block"></span>
+                        <span>Aktif</span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button onclick="openConfirmModal()" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Selesai & Kumpulkan</span>
+                </button>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ==================== 3. RESULT SCREEN ==================== -->
+    <main id="result-screen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <!-- Score Card -->
+        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-br from-indigo-900 via-indigo-700 to-blue-600 p-8 text-center text-white">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/20 mb-3">
+                    Hasil Kuis TWK Evaluasi III
+                </span>
+                <div class="text-6xl sm:text-7xl font-extrabold tracking-tight my-2" id="result-score">0</div>
+                <p class="text-indigo-100 text-sm sm:text-base font-medium">dari skor maksimal <strong>150 poin</strong></p>
+                <div id="result-predicate" class="inline-flex items-center mt-4 px-4 py-1.5 rounded-full text-sm font-bold bg-white text-indigo-800 shadow-sm">
+                    <!-- Predikat via JS -->
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="p-6 sm:p-8">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-emerald-600" id="result-correct">0</div>
+                        <div class="text-xs font-semibold text-emerald-700 mt-1">Benar</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-rose-600" id="result-wrong">0</div>
+                        <div class="text-xs font-semibold text-rose-700 mt-1">Salah</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-slate-600" id="result-unanswered">0</div>
+                        <div class="text-xs font-semibold text-slate-500 mt-1">Tidak Dijawab</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center">
+                        <div class="text-2xl font-extrabold text-blue-600 font-mono" id="result-time">00:00</div>
+                        <div class="text-xs font-semibold text-blue-700 mt-1">Waktu Digunakan</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="toggleReviewSection()" id="btn-toggle-review" class="flex-1 py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        <span>Lihat Pembahasan / Kunci Jawaban</span>
+                    </button>
+                    <button onclick="restartQuiz()" class="flex-1 sm:flex-none py-3.5 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl transition-all flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Ulangi Kuis</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review / Kunci Jawaban Section -->
+        <section id="review-section" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                <h2 class="text-lg font-bold text-slate-800">Pembahasan & Kunci Jawaban (30 Soal)</h2>
+                <div class="flex items-center space-x-2 text-xs font-semibold">
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Benar</span>
+                    <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">Salah</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">Kosong</span>
+                </div>
+            </div>
+            <div id="review-list" class="space-y-4">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL KONFIRMASI ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7 transform transition-all">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Kumpulkan Jawaban?</h3>
+            <p id="confirm-modal-text" class="text-sm text-slate-600 leading-relaxed mb-6">
+                Apakah Anda yakin ingin mengakhiri kuis dan melihat hasil akhir?
+            </p>
+            <div class="flex items-center space-x-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+                    Kembali
+                </button>
+                <button onclick="finishQuiz()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                    Ya, Kumpulkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL WAKTU HABIS ==================== -->
+    <div id="timeout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Waktu Habis!</h3>
+            <p class="text-sm text-slate-600 mb-6">Batas waktu 30 menit telah berakhir. Jawaban Anda otomatis dikumpulkan.</p>
+            <button onclick="closeTimeoutModal()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors">
+                Lihat Hasil Saya
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // Data 30 Soal TWK Evaluasi III
+        const quizData = [
+            {
+                id: 1,
+                question: "Bagaimana Pancasila sebagai dasar negara Indonesia memengaruhi kehidupan berbangsa dan bernegara?",
+                options: {
+                    A: "Membentuk landasan moral dan etika bagi seluruh warga negara",
+                    B: "Menjadi pedoman dalam setiap kebijakan pemerintah",
+                    C: "Mengarahkan perilaku dan sikap seluruh rakyat Indonesia",
+                    D: "Menjaga keseimbangan antara hak dan kewajiban warga negara",
+                    E: "Menyatukan berbagai unsur kebudayaan dalam satu kesatuan"
+                },
+                answer: "B"
+            },
+            {
+                id: 2,
+                question: "Hal penting yang diperhatikan dalam pelaksanaan otonomi daerah adalah...",
+                options: {
+                    A: "Optimalisasi pemanfaatan kekayaan daerah",
+                    B: "Pelestarian nilai-nilai tradisional daerah",
+                    C: "Perencanaan terpadu pembangunan daerah",
+                    D: "Kukuhnya persatuan dan kesatuan bangsa",
+                    E: "Kebebasan daerah dalam memerintah"
+                },
+                answer: "D"
+            },
+            {
+                id: 3,
+                question: "Dalam kehidupan yang berdasarkan Pancasila, kehidupan bermasyarakat tidak dapat dipisahkan dengan yang lainnya, begitu pula dalam hal perekonomian yang harus mengedepankan kepentingan bersama. Hal itu sesuai dengan prinsip Pancasila, yaitu sila...",
+                options: {
+                    A: "Ketuhanan Yang Maha Esa",
+                    B: "Kemanusiaan yang adil dan beradab",
+                    C: "Persatuan Indonesia",
+                    D: "Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan",
+                    E: "Keadilan sosial bagi seluruh rakyat Indonesia"
+                },
+                answer: "E"
+            },
+            {
+                id: 4,
+                question: "Sebelum ditetapkan sebagai dasar negara di dalam Pembukaan UUD 1945 pada tanggal 18 Agustus 1945. Rumusan dasar negara yang diberi nama Pancasila juga terdapat pada pidato Presiden Soekarno tanggal 1 Juni 1945 dalam sidang BPUPKI dan rumusan oleh Panitia Sembilan dalam Piagam Jakarta tanggal 22 Juni 1945. Proses perumusan tersebut dapat dimaknai bahwa...",
+                options: {
+                    A: "Rumusan Pancasila yang sah adalah rumusan yang ditetapkan oleh PPKI tanggal 18 Agustus 1945",
+                    B: "Pancasila adalah dasar negara Indonesia",
+                    C: "Pancasila merupakan dasar negara yang berarti lima dasar",
+                    D: "Rangkaian dokumen sejarah yang bermula dari 1 Juni 1945, 22 Juni 1945, hingga teks final 18 Agustus 1945 itu sebagai satu kesatuan dalam proses kelahiran falsafah negara Pancasila",
+                    E: "Pancasila lahir dari pemikiran monumental Ir. Soekarno"
+                },
+                answer: "D"
+            },
+            {
+                id: 5,
+                question: "Tanggal 1 Juni 1945 untuk pertama kalinya Bung Karno menyampaikan pidato monumental tentang Pancasila sebagai dasar negara. Namun, untuk diterima sebagai Dasar Negara, Pancasila mendapatkan persetujuan kolektif melalui perumusan Piagam Jakarta (22 Juni 1945) dan akhirnya mengalami perumusan final lewat pengesahan konstitusional pada tanggal 18 Agustus 1945. Setiap fase konseptualisasi Pancasila itu melibatkan partisipasi berbagai unsur dan golongan, maka Pancasila adalah...",
+                options: {
+                    A: "Dasar negara yang perumusannya sangat hati-hati",
+                    B: "Dasar negara yang menjadi sumber dari segala sumber hukum",
+                    C: "Dasar falsafah negara, ideologi, dan pandangan hidup bangsa Indonesia",
+                    D: "Karya bersama yang dihasilkan melalui konsensus bersama sebagai titik temu (common denominator) yang menyatukan keindonesiaan.",
+                    E: "Dasar negara yang sangat penting sehingga harus dikonsepsikan secara efektif"
+                },
+                answer: "D"
+            },
+            {
+                id: 6,
+                question: "Presiden dan Wakil Presiden terpilih sebelum memangku jabatannya dilantik dalam sidang MPR atau DPR. Jika MPR dan DPR tidak dapat mengadakan sidang, solusi konstitusionalnya adalah...",
+                options: {
+                    A: "Pelantikan ditunda sampai MPR atau DPR dapat mengadakan sidang",
+                    B: "Presiden dan Wapres bersumpah dalam sidang DPD",
+                    C: "Presiden dan Wapres bersumpah di hadapan pimpinan Mahkamah Konstitusi",
+                    D: "Presiden dan Wapres bersumpah di hadapan pimpinan MPR dan pimpinan DPD",
+                    E: "Presiden dan Wapres bersumpah di hadapan pimpinan MPR dengan disaksikan pimpinan MA"
+                },
+                answer: "E"
+            },
+            {
+                id: 7,
+                question: "Sebelum perubahan Undang-Undang Dasar NRI 1945, hubungan kekuasaan antara Presiden dan Majelis Permusyawaratan Rakyat adalah...",
+                options: {
+                    A: "Presiden adalah pembantu Majelis Permusyawaratan Rakyat",
+                    B: "Majelis Permusyawaratan Rakyat adalah mandataris Presiden",
+                    C: "Presiden adalah mandataris MPR",
+                    D: "Presiden dapat membubarkan MPR",
+                    E: "Presiden kedudukannya setara dengan Majelis Permusyawaratan Rakyat"
+                },
+                answer: "C"
+            },
+            {
+                id: 8,
+                question: "Badan Pemeriksa Keuangan menyerahkan hasil pemeriksaan keuangan negara kepada...",
+                options: {
+                    A: "Pemerintah daerah",
+                    B: "Presiden, gubernur, dan bupati sesuai kewenangannya",
+                    C: "Presiden selaku kepala negara",
+                    D: "DPR, DPD, dan DPRD sesuai kewenangannya",
+                    E: "Mahkamah Agung untuk diputuskan hasilnya"
+                },
+                answer: "D"
+            },
+            {
+                id: 9,
+                question: "Ketetapan MPR Republik Indonesia Nomor III/MPR/1988 adalah tentang...",
+                options: {
+                    A: "Pembatasan Masa Jabatan Presiden dan Wakil Presiden Republik Indonesia",
+                    B: "Pemilihan Umum",
+                    C: "Hak Asasi Manusia",
+                    D: "Keadaan Presiden dan/atau Wakil Presiden Republik Indonesia Berhalangan",
+                    E: "Penentuan Pendapat di Timor Timur"
+                },
+                answer: "B"
+            },
+            {
+                id: 10,
+                question: "Salah satu kerajaan yang menjadi simbol kejayaan Indonesia di masa lalu, kerajaan maritim yang bercorak Hindu-Buddha dan terletak di wilayah yang saat ini adalah wilayah Palembang. Kerajaan yang dimaksud adalah?",
+                options: {
+                    A: "Kerajaan Kutai Kartanegara",
+                    B: "Kerajaan Sriwijaya",
+                    C: "Kerajaan Majapahit",
+                    D: "Kerajaan Tarumanegara",
+                    E: "Kerajaan Samudera Pasai"
+                },
+                answer: "B"
+            },
+            {
+                id: 11,
+                question: "Pada masa pergerakan 1907 golongan kaum ningrat berhasil memelopori terbitnya pers nasional yang dipimpin R.M Tirtoadisurjo. Pers nasional tersebut bernama...",
+                options: {
+                    A: "Medan Prijaji",
+                    B: "Pers Breidel Ordonantie",
+                    C: "Berita Indonesia",
+                    D: "Berita Gonseikanbu",
+                    E: "Batavia Merdeka"
+                },
+                answer: "A"
+            },
+            {
+                id: 12,
+                question: "Seorang kepala perusahaan menetapkan jam kerja karyawannya secara ketat dan sedikit sekali memberikan waktu untuk beristirahat dengan alasan untuk meningkatkan produktivitas kerja karyawan yang dapat memenuhi target perusahaan secara maksimal. Tindakan pengusaha tersebut adalah perilaku yang bertentangan dengan nilai Pancasila karena...",
+                options: {
+                    A: "Membatasi waktu untuk beribadah karyawannya",
+                    B: "Mengejar pemenuhan target pendapatan perusahaan secara maksimal",
+                    C: "Mementingkan kebutuhan duniawi dari pada kebutuhan surgawi bagi karyawannya",
+                    D: "Membatasi waktu beristirahat bagi karyawannya",
+                    E: "Menekankan pada karyawan akan pentingnya produktivitas kerja"
+                },
+                answer: "D"
+            },
+            {
+                id: 13,
+                question: "Setelah lulus dari sekolah kedokteran Belanda (STOVIA), dokter Cipto Mangunkusumo bekerja sebagai dokter pemerintah kolonial Belanda yang ditugaskan di Demak. Sikapnya yang kritis terhadap Pemerintah Belanda melalui berbagai tulisan, membuatnya kehilangan pekerjaan sebagai dokter. Berdasarkan ilustrasi di atas, di bawah ini sikap yang mencerminkan integritas adalah...",
+                options: {
+                    A: "Sekolah kedokteran bentukan Pemerintah Belanda (STOVIA) melahirkan tokoh-tokoh pergerakan nasional",
+                    B: "Rela berkorban demi kepentingan bangsa dan negara merupakan sikap yang harus dimiliki setiap warga negara",
+                    C: "Artikel dari para tokoh pergerakan nasional di media massa menjadi salah satu faktor penting penentu kemerdekaan",
+                    D: "Tokoh-tokoh pergerakan nasional lahir dari golongan-golongan para priyayi yang memiliki keteladanan yang patut dicontoh",
+                    E: "Melepaskan pangkat dan jabatan untuk kepentingan organisasi lebih baik daripada tidak peduli terhadap kemerdekaan"
+                },
+                answer: "E"
+            },
+            {
+                id: 14,
+                question: "Sumpah Pemuda menjadi salah satu tonggak perjuangan kemerdekaan bangsa Indonesia. Sumpah Pemuda merupakan kesepakatan Kongres Pemuda II yang diketuai oleh...",
+                options: {
+                    A: "Ir. Soekarno",
+                    B: "Moh. Yamin",
+                    C: "Sugondo Joyopuspito",
+                    D: "Ki Hajar Dewantara",
+                    E: "WR Supratman"
+                },
+                answer: "C"
+            },
+            {
+                id: 15,
+                question: "Markus merupakan warga negara Indonesia yang tinggal di Papua. Ketika Indonesia mengalami krisis moneter, Markus juga merasakan dampaknya. Bentuk bela negara yang tepat dalam menghadapi hal tersebut adalah...",
+                options: {
+                    A: "Menukar semua mata uang rupiah yang dimiliki dengan mata uang asing",
+                    B: "Menghemat uang asing yang dimiliki",
+                    C: "Membeli barang impor yang harganya jauh lebih murah",
+                    D: "Mempelajari nilai-nilai perjuangan pahlawan untuk mempertahankan Indonesia",
+                    E: "Menggunakan rupiah sebagai alat transaksi jual beli"
+                },
+                answer: "E"
+            },
+            {
+                id: 16,
+                question: "Sebagai Ketua RW di sebuah kampung yang anggota masyarakatnya sangat majemuk, si Fulan sadar betul ada potensi konflik yang dipicu oleh keberagaman di kampungnya. Berikut adalah contoh tindakan strategis yang mencerminkan kehati-hatian si Fulan yaitu...",
+                options: {
+                    A: "Selalu menghadiri upacara keagamaan meskipun berbeda dengan agamanya",
+                    B: "Menghadiri upacara adat yang dilakukan warganya meskipun berbeda suku",
+                    C: "Menyelenggarakan festival budaya setiap perayaan HUT Proklamasi RI",
+                    D: "Mendirikan forum komunikasi lintas agama dan budaya",
+                    E: "Merangkul semua tokoh masyarakat berbeda etnis dalam kepengurusannya"
+                },
+                answer: "E"
+            },
+            {
+                id: 17,
+                question: "Tradisi sedekah bumi, bersih desa, sedekah laut atau dengan sebutan lain yang menurut para pelakunya merupakan wujud sifat religio-magis masyarakat Indonesia tetapi bagi sebagian orang dianggap tindakan musyrik. Agar tidak terjadi konflik, tindakan yang diperlukan adalah...",
+                options: {
+                    A: "Membiarkan saja karena sudah tradisi turun temurun",
+                    B: "Mengubah tradisi tersebut sesuai dengan perkembangan zaman",
+                    C: "Menyerahkan segala keputusan kepada tokoh adat",
+                    D: "Melakukan dialog yang dijiwai semangat kekeluargaan",
+                    E: "Menyerahkan segala keputusan kepada pemerintah desa"
+                },
+                answer: "D"
+            },
+            {
+                id: 18,
+                question: "Keanekaragaman yang disinyalir mampu menciptakan permasalahan perlu dicari titik temu, bukan untuk dibesar-besarkan. Kemampuan ini merupakan prinsip dari Bhinneka Tunggal Ika yang dimaksud adalah...",
+                options: {
+                    A: "Konvergen",
+                    B: "Formalis",
+                    C: "Divergen",
+                    D: "Eksklusif",
+                    E: "Sektarian"
+                },
+                answer: "A"
+            },
+            {
+                id: 19,
+                question: "Hak warga negara untuk melaksanakan perkawinan dan membentuk keluarga diatur dalam UUD 1945 tepatnya pada pasal...",
+                options: {
+                    A: "Pasal 25",
+                    B: "Pasal 26 ayat 2",
+                    C: "Pasal 27 ayat 2",
+                    D: "Pasal 28 B ayat 1",
+                    E: "Pasal 28 C ayat 1"
+                },
+                answer: "D"
+            },
+            {
+                id: 20,
+                question: "Keikutsertaan Indonesia dalam Olimpiade Paris 2024 didukung oleh seragam jersey Merah Putih yang desainnya terinspirasi dari lagu 'Berkibarlah Benderaku'. Desain seragam tim Indonesia tersebut merupakan implementasi nilai-nilai nasionalisme karena...",
+                options: {
+                    A: "Menunjukkan semangat untuk mendongkrak kepercayaan diri atlet agar meraih prestasi yang gemilang",
+                    B: "Menyatukan spirit dan semangat para atlet dalam berjuang di pesta olahraga paling bergengsi",
+                    C: "Menonjolkan jati diri bangsa Indonesia",
+                    D: "Memiliki desain dengan kualitas yang dapat bersaing secara global",
+                    E: "Olahraga memiliki peran berkontribusi menjaga harkat dan martabat bangsa Indonesia"
+                },
+                answer: "C"
+            },
+            {
+                id: 21,
+                question: "Ki Hajar Dewantara mendirikan Taman Siswa pada tahun 1922, sebuah lembaga pendidikan yang menjadi cikal bakal dari sistem pendidikan nasional Indonesia. Taman Siswa bertujuan memberikan pendidikan yang memadai tanpa memandang status ekonomi. Nilai integritas dari perjuangan Ki Hajar Dewantara tersebut adalah...",
+                options: {
+                    A: "Kepedulian dan keresahannya terhadap kondisi masyarakat sekitarnya mendorongnya untuk membulatkan tekad keluar dari lingkungan kerajaan dan berbaur dengan masyarakat biasa",
+                    B: "Kegemarannya membaca berbagai buku sastra, politik dan ekonomi memberinya pengetahuan dan pemikiran yang luas tentang dunia luar",
+                    C: "Kerja keras Ki Hadjar Dewantara mendirikan partai politik nasionalis pertama di Indonesia",
+                    D: "Memberikan inspirasi untuk menciptakan prakarsa dan ide dalam dunia pendidikan",
+                    E: "Mewujudkan impiannya mendirikan sekolah di Yogyakarta sebagai bentuk kepedulian terhadap masyarakat luas"
+                },
+                answer: "E"
+            },
+            {
+                id: 22,
+                question: "Pemimpin suatu wilayah X memindahkan pusat pemerintahannya ke suatu lokasi yang aman. Lokasi tersebut menjadi pusat pemerintahan selama tujuh hari sebelum dipindahkan ke tempat lainnya. Peristiwa sejarah Indonesia yang setara dengan kejadian tersebut adalah...",
+                options: {
+                    A: "Pemindahan ibu kota ke Bukittinggi",
+                    B: "Pemindahan ibu kota ke Bireuen",
+                    C: "Pemindahan ibu kota ke Yogyakarta",
+                    D: "Pemindahan pusat pemerintahan Kerajaan Mataram Kuno ke Jawa Timur",
+                    E: "Pemindahan lokasi Soekarno-Hatta ke Rengasdengklok"
+                },
+                answer: "B"
+            },
+            {
+                id: 23,
+                question: "Pernyataan berikut yang sesuai dengan ketentuan Pasal 29 ayat (1) Undang-Undang Dasar Negara Republik Indonesia adalah...",
+                options: {
+                    A: "Negara menjamin kemerdekaan tiap-tiap penduduk untuk memeluk agamanya",
+                    B: "Negara menjamin tiap-tiap penduduk untuk beribadat menurut agama dan kepercayaannya",
+                    C: "Penegasan dasar negara Indonesia yang ber-Ketuhanan",
+                    D: "Penegasan jaminan pemenuhan hak asasi manusia yang terkait dengan kebebasan beragama",
+                    E: "Jaminan pemenuhan hak asasi manusia sebagai tanggung jawab negara"
+                },
+                answer: "C"
+            },
+            {
+                id: 24,
+                question: "Sistem pertahanan dan keamanan negara dilaksanakan melalui sistem pertahanan dan keamanan rakyat semesta. Kekuatan utama dalam pelaksanaan sistem tersebut adalah...",
+                options: {
+                    A: "Tentara Nasional Indonesia",
+                    B: "Kepolisian Negara Republik Indonesia",
+                    C: "TNI dan Polri",
+                    D: "TNI, Polri, dan Rakyat",
+                    E: "TNI, Polri, dan Rakyat Terlatih"
+                },
+                answer: "C"
+            },
+            {
+                id: 25,
+                question: "Setiap korban perjuangan menegakkan dan melaksanakan Amanat Penderitaan Rakyat dalam melanjutkan pelaksanaan Revolusi 1945 mencapai masyarakat adil dan makmur berdasarkan Pancasila dikenal sebagai?",
+                options: {
+                    A: "Pahlawan Revolusi",
+                    B: "Pahlawan Nasional",
+                    C: "Pahlawan Kemerdekaan",
+                    D: "Pahlawan Ampera",
+                    E: "Pejuang Revolusi"
+                },
+                answer: "D"
+            },
+            {
+                id: 26,
+                question: "(1) Untuk memantau adanya tsunami yang disebabkan oleh Gunung Anak Krakatau, BMKG sudah memasang alat berupa sensor pemantau gelombang dan iklim. (2) Sensor tersebut dipasang di Pulau Sebesi yang jaraknya cukup dekat dengan Gunung Anak Krakatau. (3) Dwikora menyebut, nantinya alat tersebut akan bekerja memantau pergerakan gelombang dan cuaca yang disebabkan aktivitas Gunung Anak Krakatau. (4) Jika ada gelombang yang mengalami fluktuasi tinggi, sensor akan mengirimkan sinyal ke pusat data yang terhubung. Kalimat utama paragraf tersebut terdapat pada?",
+                options: {
+                    A: "1",
+                    B: "2",
+                    C: "3",
+                    D: "4",
+                    E: "5"
+                },
+                answer: "A"
+            },
+            {
+                id: 27,
+                question: "Ada lima hal yang bisa dilakukan untuk membuat cerita yang baik. Pertama, pilihan judul harus sesuai dengan isi cerita. Kedua, isi cerita yang menarik. Ketiga, pemilihan kata (diksi) yang sesuai. Keempat, alur cerita yang tidak monoton. Kelima, hindari pengulangan kata-kata yang sama. Paragraf di atas berisi tentang...",
+                options: {
+                    A: "Penulisan cerita novel",
+                    B: "Pengantar penulisan cerita",
+                    C: "Langkah-langkah membuat cerita yang baik",
+                    D: "Tips menulis cerita yang menarik",
+                    E: "Tips-tips membuat jalan cerita yang menarik"
+                },
+                answer: "D"
+            },
+            {
+                id: 28,
+                question: "Cermati kutipan cerpen berikut! Seluruh tubuh putih wanita tinggi besar itu sudah dipenuhi keringat. Langkahnya tertatih-tatih. Apalagi dengan beban panci berdiameter hampir 50 cm berisi kue gemblong dan unti yang dijajakannya. Langkahnya makin tertatih-tatih. Itulah yang membuat Masdudin atau istrinya tak pernah bisa membiarkan Mak Saniah pergi dari rumahnya tanpa menjual lima atau enam kue jajanannya. Padahal kue-kue itu pun hanya dimakan satu-dua buah. Anak-anaknya lebih suka makan panganan lain. Kue-kue gemblong Mak Saniah dibeli hanya agar Mak Saniah senang. Nilai sosial dalam kutipan cerpen tersebut adalah...",
+                options: {
+                    A: "Pengembangan industri rumahan",
+                    B: "Pengenalan industri rumahan",
+                    C: "Penyantunan terhadap kaum lansia",
+                    D: "Perlindungan terhadap makanan rakyat",
+                    E: "Perhatian terhadap kesehatan lansia"
+                },
+                answer: "C"
+            },
+            {
+                id: 29,
+                question: "Penyakit alzheimer alias pikun adalah suatu kondisi di usia tua yang paling mengerikan dan berbahaya, sebab pencegahan dan pengobatannya tak ada yang tahu. Kata bentukan yang salah yang menyebabkan kalimat menjadi tidak efektif adalah...",
+                options: {
+                    A: "mengerikan",
+                    B: "berbahaya",
+                    C: "pencegahan",
+                    D: "pengobatan",
+                    E: "sebab"
+                },
+                answer: "B"
+            },
+            {
+                id: 30,
+                question: "(1) Orang yang multi talenta tentu mempunyai banyak kelebihan dalam menguasai berbagai hal. (2) Kelebihan tersebut membawa keuntungan yang cukup besar bagi kehidupan mereka. (3) Mereka lebih mudah beradaptasi dan menyesuaikan diri di berbagai lingkungan dan sering dipercaya untuk memegang tanggung jawab besar. (4) Selain itu, mereka tidak pernah bingung dan selalu menemukan kegiatan yang dapat dilakukan. (5) Mereka juga tidak pernah kehabisan ide untuk berinovasi dan mencoba berbagai hal baru untuk meningkatkan karirnya. Kata bentukan yang tidak sesuai pedoman ejaan bahasa Indonesia terdapat pada kalimat nomor...",
+                options: {
+                    A: "1",
+                    B: "2",
+                    C: "3",
+                    D: "4",
+                    E: "5"
+                },
+                answer: "A"
+            }
+        ];
+
+        // State Aplikasi
+        const TOTAL_TIME_SECONDS = 30 * 60; // 30 menit
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let timeRemaining = TOTAL_TIME_SECONDS;
+        let timerInterval = null;
+        let timeUsedSeconds = 0;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const appHeader = document.getElementById('app-header');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerContainer = document.getElementById('timer-container');
+        const headerProgressBadge = document.getElementById('header-progress-badge');
+
+        // Mulai Kuis
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            timeRemaining = TOTAL_TIME_SECONDS;
+            timeUsedSeconds = 0;
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            appHeader.classList.remove('hidden');
+            headerProgressBadge.classList.remove('hidden');
+            timerContainer.classList.remove('hidden');
+
+            // Reset style timer
+            timerContainer.className = "flex items-center space-x-2 bg-indigo-50 border border-indigo-100 text-indigo-700 px-3.5 py-1.5 rounded-full font-mono font-bold text-sm sm:text-base shadow-sm transition-colors";
+
+            renderQuestion();
+            renderNavGrid();
+            updateAnsweredCounters();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Jalankan Timer Hitung Mundur
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                timeUsedSeconds++;
+                updateTimerUI();
+
+                // Peringatan visual jika waktu kurang dari 5 menit
+                if (timeRemaining === 300) {
+                    timerContainer.className = "flex items-center space-x-2 bg-rose-50 border border-rose-200 text-rose-600 px-3.5 py-1.5 rounded-full font-mono font-bold text-sm sm:text-base shadow-sm timer-urgent";
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timeout-modal').classList.remove('hidden');
+                    finishQuiz(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function closeTimeoutModal() {
+            document.getElementById('timeout-modal').classList.add('hidden');
+        }
+
+        // Render Soal Saat Ini
+        function renderQuestion() {
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('current-question-num').textContent = q.id;
+            document.getElementById('question-text').textContent = q.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const selectedOpt = userAnswers[currentQuestionIndex];
+
+            Object.entries(q.options).forEach(([key, text]) => {
+                const isSelected = selectedOpt === key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectOption(key);
+                btn.className = `w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start space-x-3.5 cursor-pointer ${
+                    isSelected
+                        ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-700'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center font-bold text-sm transition-colors ${
+                        isSelected
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-100 text-slate-600'
+                    }">${key}</span>
+                    <span class="text-sm sm:text-base leading-relaxed pt-0.5">${text}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Atur tombol navigasi bawah
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+            const btnNext = document.getElementById('btn-next');
+            if (currentQuestionIndex === quizData.length - 1) {
+                btnNext.innerHTML = `<span>Selesai</span><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+                btnNext.className = "flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center space-x-2";
+                btnNext.onclick = openConfirmModal;
+            } else {
+                btnNext.innerHTML = `<span>Selanjutnya</span><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>`;
+                btnNext.className = "flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center space-x-2";
+                btnNext.onclick = nextQuestion;
+            }
+
+            // Tombol hapus jawaban
+            document.getElementById('btn-clear').style.visibility = selectedOpt ? 'visible' : 'hidden';
+
+            renderNavGrid();
+        }
+
+        // Pilih Opsi
+        function selectOption(optionKey) {
+            userAnswers[currentQuestionIndex] = optionKey;
+            renderQuestion();
+            updateAnsweredCounters();
+        }
+
+        // Hapus Jawaban Soal Ini
+        function clearCurrentAnswer() {
+            userAnswers[currentQuestionIndex] = null;
+            renderQuestion();
+            updateAnsweredCounters();
+        }
+
+        // Navigasi Soal
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function goToQuestion(index) {
+            currentQuestionIndex = index;
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render Grid Navigasi 1-30
+        function renderNavGrid() {
+            const grid = document.getElementById('question-nav-grid');
+            grid.innerHTML = '';
+
+            quizData.forEach((q, idx) => {
+                const isAnswered = userAnswers[idx] !== null;
+                const isActive = idx === currentQuestionIndex;
+
+                let btnClass = "h-10 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ";
+                if (isActive) {
+                    if (isAnswered) {
+                        btnClass += "bg-emerald-500 text-white ring-2 ring-offset-2 ring-indigo-600 shadow-sm";
+                    } else {
+                        btnClass += "bg-white text-indigo-700 border-2 border-indigo-600 shadow-sm";
+                    }
+                } else if (isAnswered) {
+                    btnClass += "bg-emerald-500 hover:bg-emerald-600 text-white";
+                } else {
+                    btnClass += "bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200";
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = btnClass;
+                btn.textContent = q.id;
+                btn.onclick = () => goToQuestion(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Hitung Jumlah Soal Dijawab
+        function updateAnsweredCounters() {
+            const count = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answered-count-header').textContent = count;
+            document.getElementById('answered-count-sidebar').textContent = count;
+        }
+
+        // Modal Konfirmasi
+        function openConfirmModal() {
+            const unansweredCount = userAnswers.filter(a => a === null).length;
+            const modalText = document.getElementById('confirm-modal-text');
+            if (unansweredCount > 0) {
+                modalText.innerHTML = `Masih ada <strong class="text-rose-600">${unansweredCount} soal</strong> yang belum Anda jawab. Soal yang kosong akan bernilai 0. Apakah Anda yakin ingin mengumpulkan sekarang?`;
+            } else {
+                modalText.textContent = "Semua 30 soal telah Anda jawab. Apakah Anda yakin ingin mengumpulkan kuis dan melihat hasil akhir?";
+            }
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // Selesai & Hitung Skor
+        function finishQuiz(isTimeout = false) {
+            clearInterval(timerInterval);
+            closeConfirmModal();
+
+            let correct = 0;
+            let wrong = 0;
+            let unanswered = 0;
+
+            quizData.forEach((q, idx) => {
+                const ans = userAnswers[idx];
+                if (ans === null) {
+                    unanswered++;
+                } else if (ans === q.answer) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const totalScore = correct * 5;
+
+            // Format waktu digunakan
+            const usedMins = Math.floor(timeUsedSeconds / 60);
+            const usedSecs = timeUsedSeconds % 60;
+            const formattedUsed = `${String(usedMins).padStart(2, '0')}:${String(usedSecs).padStart(2, '0')}`;
+
+            // Tampilkan hasil
+            document.getElementById('result-score').textContent = totalScore;
+            document.getElementById('result-correct').textContent = correct;
+            document.getElementById('result-wrong').textContent = wrong;
+            document.getElementById('result-unanswered').textContent = unanswered;
+            document.getElementById('result-time').textContent = formattedUsed;
+
+            // Predikat
+            const predicateEl = document.getElementById('result-predicate');
+            if (totalScore >= 125) {
+                predicateEl.textContent = "Sangat Memuaskan! 🎉";
+                predicateEl.className = "inline-flex items-center mt-4 px-4 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 shadow-sm";
+            } else if (totalScore >= 95) {
+                predicateEl.textContent = "Bagus! Lulus Passing Grade 👍";
+                predicateEl.className = "inline-flex items-center mt-4 px-4 py-1.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800 shadow-sm";
+            } else if (totalScore >= 65) {
+                predicateEl.textContent = "Cukup, Tingkatkan Lagi 💪";
+                predicateEl.className = "inline-flex items-center mt-4 px-4 py-1.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 shadow-sm";
+            } else {
+                predicateEl.textContent = "Perlu Latihan Lebih Giat 📚";
+                predicateEl.className = "inline-flex items-center mt-4 px-4 py-1.5 rounded-full text-sm font-bold bg-rose-100 text-rose-800 shadow-sm";
+            }
+
+            // Pindah ke layar hasil
+            quizScreen.classList.add('hidden');
+            headerProgressBadge.classList.add('hidden');
+            timerContainer.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            // Siapkan pembahasan
+            renderReview();
+            document.getElementById('review-section').classList.add('hidden');
+            document.getElementById('btn-toggle-review').querySelector('span').textContent = "Lihat Pembahasan / Kunci Jawaban";
+
+            if (!isTimeout) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Toggle Pembahasan
+        function toggleReviewSection() {
+            const section = document.getElementById('review-section');
+            const btnText = document.getElementById('btn-toggle-review').querySelector('span');
+            if (section.classList.contains('hidden')) {
+                section.classList.remove('hidden');
+                btnText.textContent = "Sembunyikan Pembahasan";
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                section.classList.add('hidden');
+                btnText.textContent = "Lihat Pembahasan / Kunci Jawaban";
+            }
+        }
+
+        // Render Daftar Pembahasan 30 Soal
+        function renderReview() {
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+
+            quizData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.answer;
+                const isEmpty = userAns === null;
+
+                let statusBadge = '';
+                let cardBorder = '';
+                if (isEmpty) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Tidak Dijawab</span>`;
+                    cardBorder = "border-slate-200";
+                } else if (isCorrect) {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Benar (+5)</span>`;
+                    cardBorder = "border-emerald-200";
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Salah (0)</span>`;
+                    cardBorder = "border-rose-200";
+                }
+
+                const optionsHtml = Object.entries(q.options).map(([key, text]) => {
+                    const isKeyCorrect = key === q.answer;
+                    const isKeyUser = key === userAns;
+
+                    let optStyle = "bg-slate-50 border-slate-100 text-slate-600";
+                    let icon = "";
+
+                    if (isKeyCorrect) {
+                        optStyle = "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold";
+                        icon = `<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0">Kunci ✓</span>`;
+                    } else if (isKeyUser && !isKeyCorrect) {
+                        optStyle = "bg-rose-50 border-rose-400 text-rose-900 font-medium";
+                        icon = `<span class="ml-auto text-xs font-bold text-rose-700 shrink-0">Pilihan Anda ✕</span>`;
+                    }
+
+                    return `
+                        <div class="flex items-start space-x-2.5 p-3 rounded-xl border text-sm ${optStyle}">
+                            <span class="font-bold shrink-0">${key}.</span>
+                            <span class="leading-relaxed">${text}</span>
+                            ${icon}
+                        </div>
+                    `;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl border ${cardBorder} p-5 sm:p-6 shadow-sm`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">Soal ${q.id}</span>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed mb-4">${q.question}</p>
+                    <div class="space-y-2">${optionsHtml}</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // Ulangi Kuis
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
